@@ -5,43 +5,42 @@ struct Home: View
 {
     @Environment(\.managedObjectContext) var managedObjectContext: NSManagedObjectContext
     @FetchRequest(fetchRequest: TransactionData.getTransactionData()) var transactionData: FetchedResults<TransactionData>
-    
+
     @State var showTransactionView = false
-    
+
     @State var yearStat = Calendar.current.component(.year, from: Date())
     @State var monthlyStatView = true
-    
+
     @State var plusSize: CGFloat = 150 // for animation
-    
+
     @State var refreshPage: Bool = false        //refresh
-    
+
     @State var backgroundOpacity: Double = 0
-    
+
     @State var hideAds: Bool = UserDefaults.standard.bool(forKey: "ads_removed")
-    
+
     var body: some View
     {
-        
+
         ZStack
             {
                 VStack(spacing: 0)
                 {
+                    // MARK: - Header with Title and Add Button
                     HStack
                         {
                             Text("Expense Sheet")
-                                .font(.system(size: 30, design: .serif))
-                                .fontWeight(.bold)
-                                .foregroundColor(.primary)
-                                .colorInvert()
-                            
+                                .font(AppTheme.Typography.largeTitle(weight: .bold))
+                                .foregroundColor(.white)
+
                             Spacer()
-                            
+
                             Button(action: {        // first start animation and after 0.3 second show the background
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3)
                                 {
                                     self.backgroundOpacity = 0.4
                                 }
-                                
+
                                 withAnimation
                                     {
                                         self.showTransactionView.toggle()
@@ -49,18 +48,15 @@ struct Home: View
                                 }
                             }) {
                                 Image(systemName: "plus")
-                                    .font(.system(size: 30))
-                                    .foregroundColor(.primary)
-                                    .colorInvert()
+                                    .font(.system(size: 24, weight: .semibold))
+                                    .foregroundColor(.white)
+                                    .frame(width: 56, height: 56)
                                     .background(
                                         Circle()
-                                            .fill(Color(UIColor.systemBlue))
-                                            .padding()
-                                            .frame(width: self.plusSize, height: self.plusSize)
+                                            .fill(AppTheme.Colors.accent)
+                                            .scaleEffect(self.plusSize / 80)
                                 )
-                                
-                                    .shadow(radius: 10)
-                                    .padding(.horizontal)
+                                    .themeShadow(AppTheme.Shadow.medium)
                             }
                             .onAppear()
                                 {
@@ -74,22 +70,24 @@ struct Home: View
                                     self.plusSize = 150
                             }
                     }
-                    .padding()
-                    .padding(.top, (UIApplication.shared.windows.last?.safeAreaInsets.top)! - 10)
-                    .frame(width: UIScreen.main.bounds.width, alignment: .leading)
-                    .background(Color.init(red: 38 / 255, green: 100 / 255, blue: 115 / 255))
+                    .padding(AppTheme.Spacing.md)
+                    .padding(.top, (UIApplication.shared.windows.last?.safeAreaInsets.top)! + AppTheme.Spacing.xs)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(AppTheme.Colors.primary)
                     
+                    // MARK: - Main Content
                     if !self.refreshPage
                     {
                         RecentDataListView()
-                            .cornerRadius(10)
-                            .padding()
-                            .shadow(radius: 5)
-                        
+                            .cornerRadius(AppTheme.CornerRadius.medium)
+                            .padding(AppTheme.Spacing.md)
+                            .themeShadow(AppTheme.Shadow.small)
+
+                        // MARK: - Monthly Statistics Card
                         VStack(spacing: 0)
                         {
                             Button(action: {
-                                withAnimation(.default)
+                                withAnimation(.easeInOut)
                                 {
                                     self.monthlyStatView.toggle()
                                 }
@@ -98,14 +96,15 @@ struct Home: View
                                 HStack
                                     {
                                         Text(String(yearStat))
-                                            .foregroundColor(.primary)
-                                        Image(systemName: "chevron.down.square.fill")
-                                            .cornerRadius(30)
+                                            .font(AppTheme.Typography.title(weight: .bold))
+                                            .foregroundColor(AppTheme.Colors.textPrimary)
+                                        Image(systemName: monthlyStatView ? "chevron.down.circle.fill" : "chevron.up.circle.fill")
+                                            .font(.system(size: 20))
+                                            .foregroundColor(AppTheme.Colors.primary)
                                 }
                             }
-                            .font(.system(size: 20, design: .serif))
-                            .padding()
-                            
+                            .padding(AppTheme.Spacing.md)
+
                             Group
                                 {
                                     if monthlyStatView
@@ -114,7 +113,7 @@ struct Home: View
                                     }
                                     else
                                     {
-                                        VStack(spacing: 0)
+                                        VStack(spacing: AppTheme.Spacing.md)
                                         {
                                             Picker(selection: $yearStat, label: Text("")) {
                                                 ForEach(self.listOfYears(), id: \.self) { eachYear in
@@ -122,43 +121,35 @@ struct Home: View
                                                 }
                                             }
                                             .labelsHidden()
-                                            .frame(height: UIScreen.main.bounds.height / 4)
-                                            
-                                            Button(action: {
-                                                withAnimation(.default)
+                                            .frame(height: 150)
+
+                                            PrimaryButton(title: "Done", action: {
+                                                withAnimation(.easeInOut)
                                                 {
                                                     self.monthlyStatView = true
                                                 }
-                                            }) {
-                                                Text("Done")
-                                                    .font(.system(size: 20, design: .serif))
-                                                    .foregroundColor(.white)
-                                                    .padding()
-                                                    .frame(width: UIScreen.main.bounds.width / 4, height: UIScreen.main.bounds.height / 20)
-                                                    .background(Color.init(red: 254 / 255, green: 95 / 255, blue: 85 / 255).opacity(0.8))
-                                                    .cornerRadius(30)
-                                                    .shadow(radius: 20)
-                                            }
+                                            }, isFullWidth: false)
                                         }
                                         .transition(.move(edge: .bottom))
                                     }
                             }
-                            .padding()
-                            .frame(width: UIScreen.main.bounds.width / 1.05, height: UIScreen.main.bounds.height / 3.1)
-                            .background(Color(UIColor.secondarySystemBackground))
-                            .cornerRadius(10)
-                            .shadow(radius: 5)
-                            
+                            .padding(AppTheme.Spacing.md)
                         }
+                        .frame(maxWidth: .infinity)
+                        .background(AppTheme.Colors.cardBackground)
+                        .cornerRadius(AppTheme.CornerRadius.medium)
+                        .themeShadow(AppTheme.Shadow.small)
+                        .padding(.horizontal, AppTheme.Spacing.md)
                     }
                     
                     Spacer()
-                    
+
+                    // MARK: - Ad Banner
                     if !hideAds
                     {
                         GoogleAdView(bannerId: "ca-app-pub-9776815710061950/1924102059")
-                            .frame(width: UIScreen.main.bounds.width, height: UIScreen.main.bounds.height / 18)
-                            .padding(.top)
+                            .frame(maxWidth: .infinity, maxHeight: 50)
+                            .padding(.top, AppTheme.Spacing.xs)
                     }
                 }
                 

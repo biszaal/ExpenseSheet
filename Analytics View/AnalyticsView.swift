@@ -5,42 +5,43 @@ struct AnalyticsView: View
 {
     @Environment(\.managedObjectContext) var managedObjectContext: NSManagedObjectContext
     @FetchRequest(fetchRequest: TransactionData.getTransactionData()) var transactionData: FetchedResults<TransactionData>
-    
+
     @State var currentTab = "category"
-    
+
     @State var year: Int = Calendar.current.component(.year, from: Date())
     @State var month: Int = Calendar.current.component(.month, from: Date())
-    
+
     @State var datePickerView: Bool = false
-    
+
     @State var refreshPage: Bool = false
-    
+
     var body: some View
     {
-        VStack
+        VStack(spacing: 0)
             {
+                // MARK: - Header
                 HStack
                     {
                         Text("Analytics")
-                            .font(.system(size: 30, design: .serif))
-                            .fontWeight(.bold)
-                            .foregroundColor(.primary)
-                            .colorInvert()
-                        
+                            .font(AppTheme.Typography.largeTitle(weight: .bold))
+                            .foregroundColor(.white)
+
                 }
-                .padding()
-                .padding(.top, (UIApplication.shared.windows.last?.safeAreaInsets.top)! - 10)
-                .frame(width: UIScreen.main.bounds.width, alignment: .leading)
-                .background(Color.init(red: 38 / 255, green: 100 / 255, blue: 115 / 255))
+                .padding(AppTheme.Spacing.md)
+                .padding(.top, (UIApplication.shared.windows.last?.safeAreaInsets.top)! + AppTheme.Spacing.xs)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(AppTheme.Colors.primary)
                     .animation(nil)     //fix animation bug
                 
+                // MARK: - Content
                 Group
                     {
                         if !refreshPage         // this will turn on and off to refesh the page
                         {
-                            
-                            VStack
+
+                            VStack(spacing: AppTheme.Spacing.md)
                                 {
+                                    // MARK: - Month Navigation
                                     HStack
                                         {
                                             Button(action: {
@@ -52,33 +53,33 @@ struct AnalyticsView: View
                                                 else {
                                                     self.month -= 1
                                                 }
-                                                
+
                                                 self.refreshPage = true
                                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.001) {   // wait
                                                     self.refreshPage = false
                                                 }
                                             })
                                             {
-                                                HStack
+                                                HStack(spacing: AppTheme.Spacing.xxs)
                                                     {
                                                         Image(systemName: "chevron.left")
                                                         Text("Previous")
                                                 }
+                                                .font(AppTheme.Typography.callout)
+                                                .foregroundColor(AppTheme.Colors.primary)
                                             }
-                                            .padding(.horizontal)
-                                            
+
                                             Spacer()
-                                            
+
                                             Text("\(String(year)) \(MonthView(year: year).monthToString(month: month))")
-                                                .font(.body)
-                                                .fontWeight(.heavy)
-                                            
+                                                .font(AppTheme.Typography.headline(weight: .bold))
+                                                .foregroundColor(AppTheme.Colors.textPrimary)
+
                                             Spacer()
-                                            
+
                                             if self.month == Calendar.current.component(.month, from: Date()) && self.year == Calendar.current.component(.year, from: Date())
                                             {   // this will prevent you to go to the future months and the "next" button will not apper
                                                 Text("     ")  // the empty space is to align text
-                                                    .padding(.horizontal)
                                             } else
                                             {
                                                 Button(action: {
@@ -90,43 +91,47 @@ struct AnalyticsView: View
                                                     else {
                                                         self.month += 1
                                                     }
-                                                    
+
                                                     self.refreshPage = true
                                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.001) {   // wait
                                                         self.refreshPage = false
                                                     }
                                                 })
                                                 {
-                                                    HStack
+                                                    HStack(spacing: AppTheme.Spacing.xxs)
                                                         {
                                                             Text("Next")
                                                             Image(systemName: "chevron.right")
                                                     }
+                                                    .font(AppTheme.Typography.callout)
+                                                    .foregroundColor(AppTheme.Colors.primary)
                                                 }
-                                                .padding(.horizontal)
                                             }
                                     }
+                                    .padding(.horizontal, AppTheme.Spacing.md)
                                     
-                                    HStack
+                                    // MARK: - Pie Charts
+                                    HStack(spacing: AppTheme.Spacing.sm)
                                         {
-                                            
+
                                             MainWillChart(year: self.year, month: self.month)
-                                            
+
                                             MainTypeChart(year: self.year, month: self.month)
-                                            
+
                                     }
-                                    .padding(.horizontal)
-                                    
-                                    VStack
+                                    .padding(.horizontal, AppTheme.Spacing.md)
+
+                                    // MARK: - Category/Methods Breakdown
+                                    VStack(spacing: 0)
                                         {
                                             Picker(selection: $currentTab, label: Text(""))
                                             {
                                                 Text("Categories").tag("category")
                                                 Text("Payment Methods").tag("methods")
                                             }
-                                            .padding()
+                                            .padding(AppTheme.Spacing.sm)
                                             .pickerStyle(SegmentedPickerStyle())
-                                            
+
                                             Group
                                                 {
                                                     if currentTab == "category"
@@ -139,13 +144,12 @@ struct AnalyticsView: View
                                                         MethodsView(year: self.year, month: self.month)
                                                     }
                                             }
-                                            .padding()
-                                            .frame(width: UIScreen.main.bounds.width / 1.05, height: UIScreen.main.bounds.height / 3.3)
-                                            .background(Color(UIColor.secondarySystemBackground))
-                                            .cornerRadius(10)
-                                            .shadow(radius: 5)
+                                            .padding(AppTheme.Spacing.md)
                                     }
-                                    .padding()
+                                    .background(AppTheme.Colors.cardBackground)
+                                    .cornerRadius(AppTheme.CornerRadius.medium)
+                                    .themeShadow(AppTheme.Shadow.small)
+                                    .padding(.horizontal, AppTheme.Spacing.md)
                                     .animation(.easeInOut)
                             }
                         }

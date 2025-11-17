@@ -24,57 +24,65 @@ struct ContentView: View
     {
         ZStack
             {
-                VStack
+                VStack(spacing: 0)
                     {
                         TabView
                             {
-                                Home().tabItem
+                                Home()
+                                    .tabItem
                                     {
                                         Image(systemName: "house.fill")
                                         Text("Home")
+                                            .font(AppTheme.Typography.caption())
                                 }
-                                
-                                AnalyticsView().tabItem
+
+                                AnalyticsView()
+                                    .tabItem
                                     {
                                         Image(systemName: "chart.pie.fill")
                                         Text("Analytics")
+                                            .font(AppTheme.Typography.caption())
                                 }
-                                
-                                YearView().tabItem
+
+                                YearView()
+                                    .tabItem
                                     {
                                         Image(systemName: "folder.fill")
                                         Text("Reports")
+                                            .font(AppTheme.Typography.caption())
                                 }
-                                
-                                SettingsView().tabItem
+
+                                SettingsView()
+                                    .tabItem
                                     {
                                         Image(systemName: "gear")
                                         Text("Settings")
+                                            .font(AppTheme.Typography.caption())
                                 }
                         }
-                        
+                        .accentColor(AppTheme.Colors.primary)
+
                 }
                 
-                // only runs when the app lunchs for the first time
+                // MARK: - Splash Screen (First Launch Only)
                 if !self.hideSplashScreen
                 {
-                    VStack
+                    VStack(spacing: AppTheme.Spacing.lg)
                         {
-                            
+
                             SplashScreenView()
                                 .onAppear() {
                                     self.storeDefaultValue()
                             }
-                            
-                            Button(action: {
+
+                            PrimaryButton(title: "Get Started", action: {
                                 self.hideSplashScreen.toggle()
                                 UserDefaults.standard.set(self.hideSplashScreen, forKey: "splash")
-                            }) {
-                                Text("Finish")
-                                    .padding()
-                            }
+                            })
+                            .padding(.horizontal, AppTheme.Spacing.xl)
                     }
-                    .background(Color.primary.colorInvert())
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(AppTheme.Colors.background)
                 }
         }
     }
